@@ -3,7 +3,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>es.anescdev</groupId>
   <artifactId>velox</artifactId>
-  <version>1.1.0</version>
+  <version>1.1.2</version>
   <build>
     <resources>
       <resource>
@@ -139,7 +139,7 @@
               <mainClass>es.anescdev.velox.Main</mainClass>
               <name>Velox</name>
               <vendor>AnesCDev</vendor>
-              <appVersion>1.1.1</appVersion>
+              <appVersion>1.1.2</appVersion>
               <copyright>Copyright 2026 AnesCDev</copyright>
               <description>Desktop software for tracking employee work hours. Lightweight, focused, and distraction-free.</description>
               <destination>${project.build.directory}/dist</destination>
