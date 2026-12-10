@@ -1,6 +1,7 @@
 package es.anescdev.velox.context.sumatory.view.commands.print;
 
 import java.time.Duration;
+import java.time.LocalTime;
 
 import lombok.Getter;
 
@@ -16,6 +17,11 @@ public class PdfSumatoryEntry {
     private final byte day;
     @Getter
     private final String description;
+    @Getter 
+    private final LocalTime timeStart;
+
+    @Getter 
+    private final LocalTime timeEnd;
     @Getter
     private final Duration timeWorkedPerDay;
 
@@ -24,11 +30,13 @@ public class PdfSumatoryEntry {
      * @param description
      * @param timeWorkedPerDay
      */
-    public PdfSumatoryEntry(String cod, byte day, String description, Duration timeWorkedPerDay) {
+    public PdfSumatoryEntry(String cod, byte day, String description, Duration timeWorkedPerDay, LocalTime timeStart, LocalTime timeEnd) {
         this.cod = cod;
         this.day = day;
         this.description = description;
         this.timeWorkedPerDay = timeWorkedPerDay;
+        this.timeStart = timeStart;
+        this.timeEnd = timeEnd;
     }
 
     @Override

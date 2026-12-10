@@ -31,9 +31,8 @@ import es.anescdev.velox.core.view.components.statusbar.StateStatusBar;
 import es.anescdev.velox.core.view.controller.StatusBarBaseViewTab;
 import es.anescdev.velox.core.view.controller.WorkspaceController;
 import es.anescdev.velox.core.view.utils.DescriptiveDurationConverter;
-import es.anescdev.velox.core.view.utils.DurationValueFactory;
-import es.anescdev.velox.core.view.utils.ObservableDurationValueFactory;
 import javafx.beans.binding.When;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleListProperty;
@@ -99,10 +98,10 @@ public class SumatoryDetailsController extends StatusBarBaseViewTab {
         private TableColumn<GroupedSumatoryEntry, List<Byte>> dayColumn;
 
         @FXML
-        private TableColumn<GroupedSumatoryEntry, String> totalColumn;
+        private TableColumn<GroupedSumatoryEntry, Duration> totalColumn;
 
         @FXML
-        private TableColumn<GroupedSumatoryEntry, String> timeWorkedPerDayColumn;
+        private TableColumn<GroupedSumatoryEntry, Duration> timeWorkedPerDayColumn;
 
         private final SimpleIntegerProperty selectedEntries = new SimpleIntegerProperty(0);
 
@@ -188,13 +187,11 @@ public class SumatoryDetailsController extends StatusBarBaseViewTab {
                                 sumatory.getMonth(),
                                 this::onSelectedDay,
                                 this::onUnselectedDay));
-                this.totalColumn.setCellFactory(StyleableTableCell.forTableColumn("num-badge"));
-                this.totalColumn.setCellValueFactory(
-                                new ObservableDurationValueFactory<>((sumatoryEntry) -> sumatoryEntry.getTotalTimeWorked()));
+                this.totalColumn.setCellFactory(StyleableTableCell.forTableColumn(this.durationConverter,"num-badge"));
+                this.totalColumn.setCellValueFactory(cellData -> cellData.getValue().getTotalTimeWorked());
                 this.totalColumn.setEditable(false);
-                this.timeWorkedPerDayColumn.setCellFactory(StyleableTableCell.forTableColumn("num-badge"));
-                this.timeWorkedPerDayColumn.setCellValueFactory(
-                                new DurationValueFactory<>((sumatoryEntry) -> sumatoryEntry.getCod().getTimeWorked()));
+                this.timeWorkedPerDayColumn.setCellFactory(StyleableTableCell.forTableColumn(durationConverter, "num-badge"));
+                this.timeWorkedPerDayColumn.setCellValueFactory(cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue().getCod().getTimeWorked()));
                 this.timeWorkedPerDayColumn.setEditable(false);
                 this.sumatoryEntryTable
                                 .setPlaceholder(new EmptyTableNode(this.getMessage("sumatoryentry.table.empty")));

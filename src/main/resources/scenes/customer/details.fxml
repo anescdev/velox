@@ -44,6 +44,8 @@
               <columns>
                 <TableColumn fx:id="codColumn" prefWidth="75.0" text="%cod.table.column.cod" />
                 <TableColumn fx:id="descriptionColumn" prefWidth="75.0" text="%cod.table.column.description" />
+                        <TableColumn fx:id="timeStartColumn" prefWidth="75.0" text="%cod.table.column.timeStart" />
+                        <TableColumn fx:id="timeEndColumn" prefWidth="75.0" text="%cod.table.column.timeEnd" />
                 <TableColumn fx:id="timeWorkedColumn" prefWidth="75.0" text="%cod.table.column.timeWorked" />
               </columns>
               <columnResizePolicy>

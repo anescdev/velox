@@ -1014,7 +1014,7 @@ Badges (Los que heredan de BaseDialog)
 }
 
 /* ============================================================
-   MonthYearPicler
+   MonthYearPicker && TimePicker
    ============================================================ */
 
 .month-year-picker-popup {
@@ -1082,6 +1082,10 @@ Badges (Los que heredan de BaseDialog)
 
 .month-year-picker-popup.opened .month-year-picker-popup {
   -fx-border-color: -fx-color-brand-primary-hover;
+}
+
+.month-year-picker-popup .selector-pill .button.month-year-picker-nav-button:hover .ikonli-font-icon {
+  -fx-icon-color: -fx-color-text-onaccent;
 }
 
 /* ============================================================
@@ -1357,4 +1361,45 @@ Badges (Los que heredan de BaseDialog)
  .auto-complete-popup .list-cell:filled:selected{
   -fx-background-color: -fx-color-brand-primary-hover !important;
   -fx-text-fill: -fx-color-text-onaccent;
+}
+
+/* ============================================================
+   TimePicker
+   ============================================================ */
+
+.time-picker .selector-pill {
+  -fx-background-color: -fx-color-surface-muted;
+  -fx-background-radius: 0.6em;
+  -fx-padding: .4em;
+}
+
+.time-picker .selector-pill .button.time-picker-nav-button {
+  -fx-font-family: "JetBrains Mono Bold";
+  -fx-border-width: 0;
+  -fx-effect: null;
+  -fx-background-color: transparent;
+  -fx-background-radius: 0.4em;
+  -fx-padding: .2em .6em .2em .6em;
+}
+
+.time-picker .selector-pill .button.time-picker-nav-button:hover {
+  -fx-background-color: -fx-color-brand-primary-hover;
+  -fx-text-fill: -fx-color-text-onaccent;
+  -fx-effect: null;
+}
+
+.time-picker .selector-pill .month {
+  -fx-font-family: "Inter 18pt Bold";
+}
+
+.time-picker .selector-pill .year {
+  -fx-font-family: "JetBrains Mono Bold";
+}
+
+.time-picker .selector-pill .label {
+  -fx-text-fill: -fx-color-text-primary;
+}
+
+.time-pickerw-button {
+  -fx-padding: 0 .5em 0 .5em;
 }

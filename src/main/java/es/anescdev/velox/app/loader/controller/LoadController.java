@@ -97,7 +97,7 @@ public class LoadController implements Initializable {
                     break;
                 }
                 Platform.runLater(() -> {
-                    loadCount.set(loadCount.get() + 1);
+                    loadCount.set(loadCount.add(1).get());;
                 });
                 LoadEvent.fireEvent(this.loadStage.getValue(),
                         new LoadEvent(loader.eventType()));
@@ -109,12 +109,10 @@ public class LoadController implements Initializable {
     }
 
     private void handleException(LoadException exception) {
-        App.instance().getLogger().severe(exception.getMessage());
-        if (exception.getCause() != null)
-            App.instance().getLogger().severe(exception.getCause().getMessage());
+        var messageException = exception.getCause() != null ? exception.getCause().getMessage() : exception.getMessage();
+        App.instance().getLogger().severe(messageException);
         Platform.runLater(() -> {
-            new Alert(AlertType.ERROR, exception.getErrorKey(), ButtonType.CLOSE).showAndWait();
+            new Alert(AlertType.ERROR, exception.getErrorKey() + "\n" + messageException, ButtonType.CLOSE).showAndWait();
             Platform.exit();
         });
-    }
-}
+}}

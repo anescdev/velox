@@ -77,7 +77,7 @@ public class CodCreatorViewModel {
                 switch (codEntry.getValue()) {
                     case ADD_CHANGE:
                         var createResult = this.service
-                                .createEntity(new CreateCod(cod.getId(), cod.getDescription(), cod.getTimeWorked()));
+                                .createEntity(new CreateCod(cod.getId(), cod.getDescription(), cod.getTimeStart(), cod.getTimeEnd()));
                         if (createResult.success()) {
                             this.changes.remove(cod);
                             cod.setInternalId(createResult.entity().getInternalId());

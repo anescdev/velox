@@ -27,14 +27,20 @@ import javafx.event.EventType;
 /**
  * Loader de arranque encargado de dejar la base de datos lista para usarse:
  * <ol>
- *   <li>Registra en ORMLite los "persisters" a medida (ver {@code core/data/datatypes})
- *       que permiten guardar directamente tipos de JavaFX ({@code IntegerProperty}, etc.)
- *       y {@link java.time.Duration} en SQLite.</li>
- *   <li>Escanea por reflexión (vía {@link org.reflections.Reflections}) todas las clases
- *       DAO anotadas con {@link es.anescdev.velox.core.data.DaoInitializable} y crea su
- *       tabla en SQLite si todavía no existe (ignorando el error "already exists").</li>
+ * <li>Registra en ORMLite los "persisters" a medida (ver
+ * {@code core/data/datatypes})
+ * que permiten guardar directamente tipos de JavaFX ({@code IntegerProperty},
+ * etc.)
+ * y {@link java.time.Duration} en SQLite.</li>
+ * <li>Escanea por reflexión (vía {@link org.reflections.Reflections}) todas las
+ * clases
+ * DAO anotadas con {@link es.anescdev.velox.core.data.DaoInitializable} y crea
+ * su
+ * tabla en SQLite si todavía no existe (ignorando el error "already
+ * exists").</li>
  * </ol>
- * Gracias a este escaneo, un módulo de dominio nuevo no necesita registrar su tabla a mano:
+ * Gracias a este escaneo, un módulo de dominio nuevo no necesita registrar su
+ * tabla a mano:
  * basta con anotar su DAO con {@code @DaoInitializable}.
  */
 public class DataBaseLoader implements Loader {
@@ -58,8 +64,11 @@ public class DataBaseLoader implements Loader {
         try {
             this.setupTables();
         } catch (InstantiationException | IllegalAccessException | IllegalArgumentException
-                | InvocationTargetException | NoSuchMethodException e) {
+                | NoSuchMethodException e) {
             throw new LoadException("load.database.error.find", e.getMessage());
+        } catch (InvocationTargetException e) {
+            throw new LoadException("load.database.error.find", e.getTargetException().getMessage());
+
         } catch (SQLException e) {
             throw new LoadException("load.database.error.setup", e.getMessage());
         }
@@ -96,7 +105,8 @@ public class DataBaseLoader implements Loader {
                 TableUtils.createTable(connectionSource, dao.getDataClass());
                 App.instance().getLogger().config("Created table " + clazz.getSimpleName());
             } catch (SQLException e) {
-                if(!e.getCause().getMessage().endsWith("already exists)")) throw e;
+                if (!e.getCause().getMessage().endsWith("already exists)"))
+                    throw e;
             }
         }
     }

@@ -2,6 +2,7 @@ package es.anescdev.velox.context.customer.view.controller;
 
 import java.net.URL;
 import java.time.Duration;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.ResourceBundle;
 import java.util.function.Consumer;
@@ -15,17 +16,20 @@ import es.anescdev.velox.context.customer.view.utils.CustomerDetailsStatusBarDat
 import es.anescdev.velox.core.bus.Bus;
 import es.anescdev.velox.core.view.TabManager;
 import es.anescdev.velox.core.view.components.EmptyTableNode;
+import es.anescdev.velox.core.view.components.StyleableTableCell;
 import es.anescdev.velox.core.view.components.TextFieldActionTableCell;
 import es.anescdev.velox.core.view.components.TitledPane;
 import es.anescdev.velox.core.view.components.statusbar.StateStatusBar;
+import es.anescdev.velox.core.view.components.timepicker.TimeSelectorCell;
 import es.anescdev.velox.core.view.controller.StatusBarBaseViewTab;
 import es.anescdev.velox.core.view.controller.WorkspaceController;
 import es.anescdev.velox.core.view.utils.DurationStringConverter;
-import es.anescdev.velox.core.view.utils.DurationValueFactory;
 import es.anescdev.velox.core.view.utils.TableCellCommitEvent;
+import es.anescdev.velox.core.view.utils.VeloxTimeStringConverter;
 
 import javafx.beans.binding.When;
 import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.ListChangeListener;
 import javafx.event.ActionEvent;
@@ -58,10 +62,10 @@ public class CustomerDetailsController extends StatusBarBaseViewTab {
         @FXML
         private Button removeCod;
 
-        @FXML 
+        @FXML
         private MenuItem deleteCodMenuItem;
 
-        @FXML 
+        @FXML
         private MenuItem saveCodsMenuItem;
 
         @FXML
@@ -80,7 +84,13 @@ public class CustomerDetailsController extends StatusBarBaseViewTab {
         private TableColumn<Cod, String> descriptionColumn;
 
         @FXML
-        private TableColumn<Cod, String> timeWorkedColumn;
+        private TableColumn<Cod, LocalTime> timeStartColumn;
+
+        @FXML
+        private TableColumn<Cod, LocalTime> timeEndColumn;
+
+        @FXML
+        private TableColumn<Cod, Duration> timeWorkedColumn;
 
         @FXML
         private TitledPane codPane;
@@ -88,6 +98,8 @@ public class CustomerDetailsController extends StatusBarBaseViewTab {
         private final CodCreatorViewModel codCreatorViewModel;
         private final Bus bus;
         private final StringConverter<Duration> durationStringConverter;
+        private final StringConverter<LocalTime> localTimeStringConverter;
+
         private final BooleanProperty disableDeleteProperty = new SimpleBooleanProperty(true);
         private long lastNewIndex = 0;
 
@@ -96,11 +108,12 @@ public class CustomerDetailsController extends StatusBarBaseViewTab {
          */
         @Inject
         public CustomerDetailsController(CodCreatorViewModel codCreatorViewModel, Bus bus, TabManager tabManager,
-                        DurationStringConverter converter) {
+                        DurationStringConverter converter, VeloxTimeStringConverter localTimeStringConverter) {
                 super(tabManager);
                 this.codCreatorViewModel = codCreatorViewModel;
                 this.bus = bus;
                 this.durationStringConverter = converter;
+                this.localTimeStringConverter = localTimeStringConverter;
         }
 
         @Override
@@ -121,7 +134,8 @@ public class CustomerDetailsController extends StatusBarBaseViewTab {
                                                 this.disableDeleteProperty.set(false);
                                 });
                 this.saveCustomer.disableProperty().bind(this.codCreatorViewModel.changes.sizeProperty().isEqualTo(0));
-                this.saveCodsMenuItem.disableProperty().bind(this.codCreatorViewModel.changes.sizeProperty().isEqualTo(0));
+                this.saveCodsMenuItem.disableProperty()
+                                .bind(this.codCreatorViewModel.changes.sizeProperty().isEqualTo(0));
                 this.removeCod.disableProperty().bind(disableDeleteProperty);
                 this.deleteCodMenuItem.disableProperty().bind(disableDeleteProperty);
                 this.codTable.editableProperty().bind(this.codCreatorViewModel.isSaving.map(isSaving -> !isSaving));
@@ -179,16 +193,36 @@ public class CustomerDetailsController extends StatusBarBaseViewTab {
                                 (cod, newDescription) -> cod.setDescription(newDescription),
                                 this.codCreatorViewModel.changes,
                                 this.codCreatorViewModel.originalEntities));
-                this.timeWorkedColumn.setCellValueFactory(new DurationValueFactory<Cod>(cod -> cod.getTimeWorked()));
-                this.timeWorkedColumn.setCellFactory(TextFieldActionTableCell.noAction("num-badge"));
-                this.timeWorkedColumn.setMaxWidth(350);
-                this.timeWorkedColumn.setMinWidth(200);
-                this.timeWorkedColumn.setOnEditCommit(new TableCellCommitEvent<>(
-                                (cod, newDuration) -> cod
-                                                .setTimeWorked(this.durationStringConverter.fromString(newDuration)),
+                this.timeStartColumn.setCellFactory(
+                                TimeSelectorCell.forTableColumn(this::recalculateTotalTimeWorked,
+                                                this.localTimeStringConverter,
+                                                "num-badge"));
+                this.timeStartColumn.setCellValueFactory(
+                                cellData -> new ReadOnlyObjectWrapper<>(cellData.getValue().getTimeStart()));
+                this.timeStartColumn.setOnEditCommit(new TableCellCommitEvent<>(
+                                (cod, newTimeStart) -> cod.setTimeStart(newTimeStart),
                                 this.codCreatorViewModel.changes,
                                 this.codCreatorViewModel.originalEntities));
-                                
+                this.timeEndColumn.setCellFactory(
+                                TimeSelectorCell.forTableColumn(this::recalculateTotalTimeWorked,
+                                                this.localTimeStringConverter,
+                                                "num-badge"));
+                this.timeEndColumn.setCellValueFactory(new PropertyValueFactory<>("timeEnd"));
+                this.timeEndColumn.setOnEditCommit(new TableCellCommitEvent<>(
+                                (cod, newTimeEnd) -> cod.setTimeEnd(newTimeEnd),
+                                this.codCreatorViewModel.changes,
+                                this.codCreatorViewModel.originalEntities));
+                //TODO: Comprobar si al cambiar los valores, en el pdf se ven los cambios y si no, pues arreglarlo.
+                this.timeWorkedColumn.setCellValueFactory(cellData -> {
+                        cellData.getValue().recalculateTimeWorked();
+                        return cellData.getValue().getTimeWorkedProperty();
+                });
+                this.timeWorkedColumn.setCellFactory(
+                                StyleableTableCell.forTableColumn(durationStringConverter, "num-badge"));
+                this.timeWorkedColumn.setMaxWidth(350);
+                this.timeWorkedColumn.setMinWidth(200);
+                this.timeWorkedColumn.setEditable(false);
+
                 this.codTable.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
 
                 this.codTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
@@ -205,6 +239,10 @@ public class CustomerDetailsController extends StatusBarBaseViewTab {
                 this.codTable.setItems(this.codCreatorViewModel.entities);
         }
 
+        private void recalculateTotalTimeWorked(LocalTime time, Cod cod) {
+
+        }
+
         @FXML
         private void saveCustomer(ActionEvent event) {
                 this.codCreatorViewModel.saveCodsChanges();
@@ -218,7 +256,8 @@ public class CustomerDetailsController extends StatusBarBaseViewTab {
                                 codCreatorViewModel.customer.get(),
                                 codCreatorViewModel.employee.get(),
                                 null,
-                                Duration.ZERO);
+                                LocalTime.MIN,
+                                LocalTime.MIN);
                 this.codCreatorViewModel.addCod(cod);
                 this.codTable.scrollTo(cod);
                 this.codTable.getSelectionModel().clearSelection();
@@ -244,7 +283,5 @@ public class CustomerDetailsController extends StatusBarBaseViewTab {
         public void saveChanges() {
                 this.codCreatorViewModel.saveCodsChanges();
         }
-
-        
 
 }

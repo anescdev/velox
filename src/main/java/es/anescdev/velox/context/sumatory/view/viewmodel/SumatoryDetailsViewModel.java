@@ -1,6 +1,7 @@
 package es.anescdev.velox.context.sumatory.view.viewmodel;
 
 import java.time.Duration;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -50,7 +51,7 @@ public class SumatoryDetailsViewModel {
             FXCollections.observableHashMap());
     public final List<SumatoryEntry> originalEntities = new ArrayList<>();
     public static final Cod EMPTY_COD = Cod.draftCod(-1L, "NEW", new Customer("new", "NEW"), null,
-            App.instance().getMessage("sumatoryentry.table.column.emptydescription"), Duration.ZERO);
+            App.instance().getMessage("sumatoryentry.table.column.emptydescription"), LocalTime.MIN, LocalTime.MIN);
 
     public final SumatoryEntryService service;
     private final SumatoryService sumatoryService;

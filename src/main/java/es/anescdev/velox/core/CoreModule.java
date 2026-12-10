@@ -23,7 +23,6 @@ import es.anescdev.velox.core.providers.ConfigurationProvider;
 import es.anescdev.velox.core.providers.DatabaseConnectionProvider;
 import es.anescdev.velox.core.providers.ConfigurationProvider.ConfigurationKey;
 import javafx.application.Application.Parameters;
-import lombok.val;
 
 /**
  * Módulo de Feather con la configuración de infraestructura compartida por toda la

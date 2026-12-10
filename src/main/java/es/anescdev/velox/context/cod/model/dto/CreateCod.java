@@ -1,6 +1,6 @@
 package es.anescdev.velox.context.cod.model.dto;
 
-import java.time.Duration;
+import java.time.LocalTime;
 
 import es.anescdev.velox.context.cod.model.entities.Cod;
 import es.anescdev.velox.context.cod.model.entities.CodKey;
@@ -11,7 +11,7 @@ import es.anescdev.velox.core.mapper.ToEntityMapper;
  * {@code ToEntityMapper} para poder convertirse en la entidad persistible sin que el
  * {@code Service} necesite conocer el mapeo concreto.
  */
-public record CreateCod(CodKey codKey, String description, Duration timeWorked) implements ToEntityMapper<Cod, CodKey> {
+public record CreateCod(CodKey codKey, String description, LocalTime timeStart, LocalTime timeEnd) implements ToEntityMapper<Cod, CodKey> {
 
     @Override
     public Cod mapToEntity() {
@@ -21,7 +21,8 @@ public record CreateCod(CodKey codKey, String description, Duration timeWorked) 
                 this.codKey.customer(),
                 this.codKey.employee(),
                 this.description(),
-                this.timeWorked());
+                this.timeStart(),
+                this.timeEnd());
     }
 
 }
